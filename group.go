@@ -62,6 +62,9 @@ type Group struct {
 	Entries                 []Entry               `xml:"Entry,omitempty"`
 	Groups                  []Group               `xml:"Group,omitempty"`
 
+	// Unknown holds the child elements that the library does not model
+	Unknown []UnknownElement `xml:",any"`
+
 	// childOrder is the order of the entries and groups in the XML document.
 	// The inner random stream has to be consumed in this order when unlocking
 	childOrder []xmlChild `xml:"-"`
@@ -201,6 +204,13 @@ func unmarshalGroupToken(g *Group, d *xml.Decoder, element xml.StartElement) err
 		}
 
 		g.CustomData = customData.Items
+	default:
+		// Keep unknown elements. Their children are not children of the group
+		unknown, err := decodeUnknownElement(d, element)
+		if err != nil {
+			return err
+		}
+		g.Unknown = append(g.Unknown, unknown)
 	}
 
 	return nil

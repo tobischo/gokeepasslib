@@ -94,6 +94,9 @@ type MetaData struct {
 	LastTopVisibleGroup        string         `xml:"LastTopVisibleGroup"`
 	Binaries                   Binaries       `xml:"Binaries>Binary,omitempty"`
 	CustomData                 []CustomData   `xml:"CustomData>Item"`
+
+	// Unknown holds the child elements that the library does not model
+	Unknown []UnknownElement `xml:",any"`
 }
 
 func (md *MetaData) setKdbxFormatVersion(version formatVersion) {

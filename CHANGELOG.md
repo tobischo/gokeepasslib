@@ -1,5 +1,15 @@
 ### TO BE RELEASED
 
+* Keep XML elements which the library does not model
+    - `Entry`, `Group`, `MetaData`, `RootData` and `DBContent` get an
+      `Unknown` field. The decoder keeps unknown child elements there and the
+      encoder writes them back. Before, they were dropped
+    - The children of an unknown element in a `Group` are no longer read as
+      children of the group
+    - An unknown element with a protected value returns
+      `ErrProtectedUnknownElement`, because it would put the inner random
+      stream out of order
+
 ### v3.7.1
 
 * Return an error instead of panicking when decoding a truncated or corrupted

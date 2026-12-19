@@ -38,6 +38,9 @@ type Entry struct {
 	CustomData          []CustomData      `xml:"CustomData>Item"`
 	Histories           []History         `xml:"History"`
 
+	// Unknown holds the child elements that the library does not model
+	Unknown []UnknownElement `xml:",any"`
+
 	// childOrder is the order of the values and histories in the XML document.
 	// The inner random stream has to be consumed in this order when unlocking
 	childOrder []xmlChild `xml:"-"`
@@ -149,8 +152,12 @@ func unmarshalEntryToken(e *Entry, d *xml.Decoder, element xml.StartElement) err
 
 		e.CustomData = append(e.CustomData, customData.Items...)
 	default:
-		// Unknown elements are ignored, as they were by the default decoding
-		return d.Skip()
+		// Keep unknown elements, so that encoding does not lose them
+		unknown, err := decodeUnknownElement(d, element)
+		if err != nil {
+			return err
+		}
+		e.Unknown = append(e.Unknown, unknown)
 	}
 
 	return nil

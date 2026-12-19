@@ -34,6 +34,9 @@ type DBContent struct {
 	XMLName     xml.Name     `xml:"KeePassFile"`
 	Meta        *MetaData    `xml:"Meta"`
 	Root        *RootData    `xml:"Root"`
+
+	// Unknown holds the child elements that the library does not model
+	Unknown []UnknownElement `xml:",any"`
 }
 
 func (c *DBContent) setKdbxFormatVersion(version formatVersion) {
