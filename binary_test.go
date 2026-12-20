@@ -171,7 +171,7 @@ func TestBinaryKDBXv31CleanBinaries(t *testing.T) {
 // instead of being tolerated like GetContentBytes does for older files.
 func TestBinaryKDBXv31CompressedSetContentComplete(t *testing.T) {
 	// Different lengths make the final base64 block hold 0, 1 or 2 bytes
-	for length := 0; length < 12; length++ {
+	for length := range 12 {
 		t.Run(strconv.Itoa(length), func(t *testing.T) {
 			content := bytes.Repeat([]byte("x"), length)
 

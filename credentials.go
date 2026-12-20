@@ -26,11 +26,20 @@ var (
 var ErrUnsupportedKdf = errors.New("gokeepasslib: unsupported key derivation function")
 
 // argon2KeyFunc is the signature shared by argon2.DKey and argon2.IDKey
-type argon2KeyFunc func(password, salt []byte, time, memory uint32, threads uint8, keyLen uint32) []byte
+type argon2KeyFunc func(
+	password, salt []byte,
+	time, memory uint32,
+	threads uint8,
+	keyLen uint32,
+) []byte
 
 // buildArgon2Key derives the transformed key with the given Argon2 variant.
 // KeePass uses the same parameters for Argon2d and Argon2id.
-func buildArgon2Key(compositeKey []byte, params *KdfParameters, keyFunc argon2KeyFunc) ([]byte, error) {
+func buildArgon2Key(
+	compositeKey []byte,
+	params *KdfParameters,
+	keyFunc argon2KeyFunc,
+) ([]byte, error) {
 	iterations := uint32(params.Iterations)
 	parallelism := uint8(params.Parallelism)
 

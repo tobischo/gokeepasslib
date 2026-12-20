@@ -233,7 +233,8 @@ func TestMetaDataMasterKeyChangeForceOnce(t *testing.T) {
 			t.Fatalf("Failed to marshal meta data: %v", err)
 		}
 
-		if !strings.Contains(string(data), "<MasterKeyChangeForceOnce>True</MasterKeyChangeForceOnce>") {
+		expected := "<MasterKeyChangeForceOnce>True</MasterKeyChangeForceOnce>"
+		if !strings.Contains(string(data), expected) {
 			t.Errorf("Expected MasterKeyChangeForceOnce to be written, got %s", data)
 		}
 
@@ -242,8 +243,9 @@ func TestMetaDataMasterKeyChangeForceOnce(t *testing.T) {
 			t.Fatalf("Failed to unmarshal meta data: %v", err)
 		}
 
-		if decoded.MasterKeyChangeForceOnce == nil || !decoded.MasterKeyChangeForceOnce.Bool {
-			t.Errorf("Expected MasterKeyChangeForceOnce to be true, got %v", decoded.MasterKeyChangeForceOnce)
+		forceOnceDecoded := decoded.MasterKeyChangeForceOnce
+		if forceOnceDecoded == nil || !forceOnceDecoded.Bool {
+			t.Errorf("Expected MasterKeyChangeForceOnce to be true, got %v", forceOnceDecoded)
 		}
 	})
 }

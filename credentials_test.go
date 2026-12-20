@@ -274,6 +274,10 @@ func TestBuildTransformedKeyKdfs(t *testing.T) {
 	params.Rounds = 1000
 
 	salt := params.Salt[:]
+	iterations := uint32(params.Iterations)
+	parallelism := uint8(params.Parallelism)
+	memory := uint32(params.Memory) / 1024
+
 	aesKey, err := cryptAESKey(compositeKey, salt, params.Rounds)
 	if err != nil {
 		t.Fatalf("Failed to build AES key: %v", err)
@@ -287,12 +291,12 @@ func TestBuildTransformedKeyKdfs(t *testing.T) {
 		{
 			title:       "argon2d",
 			uuid:        KdfArgon2,
-			expectedKey: argon2.DKey(compositeKey, salt, uint32(params.Iterations), 64, uint8(params.Parallelism), 32),
+			expectedKey: argon2.DKey(compositeKey, salt, iterations, memory, parallelism, 32),
 		},
 		{
 			title:       "argon2id",
 			uuid:        KdfArgon2id,
-			expectedKey: argon2.IDKey(compositeKey, salt, uint32(params.Iterations), 64, uint8(params.Parallelism), 32),
+			expectedKey: argon2.IDKey(compositeKey, salt, iterations, memory, parallelism, 32),
 		},
 		{
 			title:       "aes kdf (KeePass)",
