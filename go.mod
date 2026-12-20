@@ -5,8 +5,8 @@ go 1.26.0
 require (
 	github.com/google/go-cmp v0.7.0
 	github.com/stretchr/testify v1.12.1
-	github.com/tobischo/argon2 v0.2.0
-	golang.org/x/crypto v0.61.0
+	github.com/tobischo/argon2 v0.3.0
+	golang.org/x/crypto v0.62.0
 )
 
 require (
