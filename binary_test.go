@@ -2,7 +2,10 @@ package gokeepasslib
 
 import (
 	"bytes"
+	"compress/gzip"
 	"crypto/rand"
+	"encoding/base64"
+	"io"
 	"strconv"
 	"testing"
 )
@@ -160,6 +163,43 @@ func TestBinaryKDBXv31CleanBinaries(t *testing.T) {
 		if ref.Value.ID != i {
 			t.Fatalf("Binary reference is incorrect. Should be `%d`, was '%d'", i, ref.Value.ID)
 		}
+	}
+}
+
+// TestBinaryKDBXv31CompressedSetContentComplete decodes the content strictly,
+// like KeePassXC does, so a truncated gzip trailer is reported as an error
+// instead of being tolerated like GetContentBytes does for older files.
+func TestBinaryKDBXv31CompressedSetContentComplete(t *testing.T) {
+	// Different lengths make the final base64 block hold 0, 1 or 2 bytes
+	for length := 0; length < 12; length++ {
+		t.Run(strconv.Itoa(length), func(t *testing.T) {
+			content := bytes.Repeat([]byte("x"), length)
+
+			binary := Binary{}
+			binary.Compressed.Bool = true
+			if err := binary.SetContent(content); err != nil {
+				t.Fatalf("Failed to set content: %v", err)
+			}
+
+			decoded, err := base64.StdEncoding.DecodeString(string(binary.Content))
+			if err != nil {
+				t.Fatalf("Content is not valid base64: %v", err)
+			}
+
+			reader, err := gzip.NewReader(bytes.NewReader(decoded))
+			if err != nil {
+				t.Fatalf("Content is not valid gzip: %v", err)
+			}
+
+			result, err := io.ReadAll(reader)
+			if err != nil {
+				t.Fatalf("Content is not a complete gzip stream: %v", err)
+			}
+
+			if !bytes.Equal(result, content) {
+				t.Errorf("Expected %q, received %q", content, result)
+			}
+		})
 	}
 }
 

@@ -4,6 +4,7 @@
   * Previously elements that were not explicitly mapped were viewed as child element which caused them to be unmarshalled with their child elements potentially overwritting existing values of the same name.
 * Add `MasterKeyChangeForceOnce` to `MetaData`
   * The field was added in KDBX v4.1 and is used to force a master key change on the next save of the database. Not supporting it at all might accidentally drop it. Keepass 2 keeps it optional and it is only written if true.
+* Ensure `base64` write is closed when `gzip` writer is closed.
 
 ### v3.7.1
 

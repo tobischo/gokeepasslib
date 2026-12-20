@@ -166,16 +166,17 @@ func (wc writeCloser) Close() error {
 func (b *Binary) SetContent(c []byte) error {
 	buff := &bytes.Buffer{}
 
-	var writer io.WriteCloser
+	var encoder io.WriteCloser
 
 	if b.isKDBX4 {
-		writer = writeCloser{Writer: buff}
+		encoder = writeCloser{Writer: buff}
 	} else {
-		writer = base64.NewEncoder(base64.StdEncoding, buff)
+		encoder = base64.NewEncoder(base64.StdEncoding, buff)
 	}
 
+	writer := encoder
 	if b.Compressed.Bool && !b.isStreamProtected() {
-		writer = gzip.NewWriter(writer)
+		writer = gzip.NewWriter(encoder)
 	}
 	_, err := writer.Write(c)
 	if err != nil {
@@ -183,6 +184,14 @@ func (b *Binary) SetContent(c []byte) error {
 	}
 	if err := writer.Close(); err != nil {
 		return err
+	}
+	// Closing the gzip writer does not close the writer below it. The base64
+	// encoder only writes its last partial block on Close, so it has to be
+	// closed as well, or up to two bytes of the gzip trailer are lost.
+	if writer != encoder {
+		if err := encoder.Close(); err != nil {
+			return err
+		}
 	}
 	b.Content = buff.Bytes()
 
