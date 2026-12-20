@@ -3,7 +3,7 @@
 * Skip unknown elements on unmarshalling
   * Previously elements that were not explicitly mapped were viewed as child element which caused them to be unmarshalled with their child elements potentially overwritting existing values of the same name.
 * Add `MasterKeyChangeForceOnce` to `MetaData`
-  * The field was added in KDBX v4.1 and is used to force a master key change on the next save of the database. Not supporting it at all might accidentally drop it. Keepass 2 keeps it optional and it is only written if true.
+  * The field is used by KeePass 2 to force a master key change the next time the database is opened, after which it is reset. Not supporting it at all might accidentally drop it. KeePass 2 keeps it optional and it is only written if true.
 * Ensure `base64` write is closed when `gzip` writer is closed.
 * Support the Argon2id key derivation function (`KdfArgon2id`)
   * Previously only Argon2d was recognized and every other KDF was treated as AES-KDF, so databases using Argon2id could not be opened.
