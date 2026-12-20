@@ -81,6 +81,7 @@ type MetaData struct {
 	MasterKeyChanged           *w.TimeWrapper `xml:"MasterKeyChanged"`
 	MasterKeyChangeRec         int64          `xml:"MasterKeyChangeRec"`
 	MasterKeyChangeForce       int64          `xml:"MasterKeyChangeForce"`
+	MasterKeyChangeForceOnce   *w.BoolWrapper `xml:"MasterKeyChangeForceOnce,omitempty"`
 	MemoryProtection           MemProtection  `xml:"MemoryProtection"`
 	CustomIcons                []CustomIcon   `xml:"CustomIcons>Icon"`
 	RecycleBinEnabled          w.BoolWrapper  `xml:"RecycleBinEnabled"`

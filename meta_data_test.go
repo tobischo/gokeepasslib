@@ -1,7 +1,9 @@
 package gokeepasslib
 
 import (
+	"encoding/xml"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -207,4 +209,41 @@ func TestMetaDataSetKdbxFormatVersion(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestMetaDataMasterKeyChangeForceOnce(t *testing.T) {
+	t.Run("omitted when unset", func(t *testing.T) {
+		data, err := xml.Marshal(NewMetaData())
+		if err != nil {
+			t.Fatalf("Failed to marshal meta data: %v", err)
+		}
+
+		if strings.Contains(string(data), "MasterKeyChangeForceOnce") {
+			t.Errorf("Expected MasterKeyChangeForceOnce to be omitted, got %s", data)
+		}
+	})
+
+	t.Run("round trip when set", func(t *testing.T) {
+		md := NewMetaData()
+		forceOnce := wrappers.NewBoolWrapper(true)
+		md.MasterKeyChangeForceOnce = &forceOnce
+
+		data, err := xml.Marshal(md)
+		if err != nil {
+			t.Fatalf("Failed to marshal meta data: %v", err)
+		}
+
+		if !strings.Contains(string(data), "<MasterKeyChangeForceOnce>True</MasterKeyChangeForceOnce>") {
+			t.Errorf("Expected MasterKeyChangeForceOnce to be written, got %s", data)
+		}
+
+		var decoded MetaData
+		if err := xml.Unmarshal(data, &decoded); err != nil {
+			t.Fatalf("Failed to unmarshal meta data: %v", err)
+		}
+
+		if decoded.MasterKeyChangeForceOnce == nil || !decoded.MasterKeyChangeForceOnce.Bool {
+			t.Errorf("Expected MasterKeyChangeForceOnce to be true, got %v", decoded.MasterKeyChangeForceOnce)
+		}
+	})
 }
