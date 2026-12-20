@@ -105,14 +105,21 @@ func (bs *Binaries) Add(c []byte, options ...BinaryOption) *Binary {
 
 // GetContentBytes returns a bytes slice containing content of a binary
 func (b Binary) GetContentBytes() ([]byte, error) {
-	// Check for base64 content (KDBX 3.1), if it fail try with KDBX 4
-	decoded := make([]byte, base64.StdEncoding.DecodedLen(len(b.Content)))
-	n, err := base64.StdEncoding.Decode(decoded, b.Content)
-	if err != nil {
-		// KDBX 4 doesn't encode it
-		decoded = b.Content[:]
+	var decoded []byte
+	if b.isKDBX4 {
+		// KDBX 4 stores binaries unencoded. Content which happens to be valid
+		// base64 must not be decoded.
+		decoded = b.Content
 	} else {
-		decoded = decoded[:n]
+		// KDBX 3.1 stores binaries base64 encoded, the raw content is used if
+		// it is not valid base64
+		decoded = make([]byte, base64.StdEncoding.DecodedLen(len(b.Content)))
+		n, err := base64.StdEncoding.Decode(decoded, b.Content)
+		if err != nil {
+			decoded = b.Content
+		} else {
+			decoded = decoded[:n]
+		}
 	}
 
 	// KeePass never compresses the content of a stream protected binary and

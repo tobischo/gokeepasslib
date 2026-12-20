@@ -203,6 +203,72 @@ func TestBinaryKDBXv31CompressedSetContentComplete(t *testing.T) {
 	}
 }
 
+// TestBinaryBase64LikeContent uses content which is valid base64, so it is
+// decoded wrongly if the format of the binary is not considered
+func TestBinaryBase64LikeContent(t *testing.T) {
+	content := []byte("test")
+
+	cases := []struct {
+		title   string
+		options []DatabaseOption
+	}{
+		{title: "kdbx 3.1", options: []DatabaseOption{WithDatabaseKDBXVersion3()}},
+		{title: "kdbx 4", options: []DatabaseOption{WithDatabaseKDBXVersion4()}},
+	}
+
+	for _, c := range cases {
+		t.Run(c.title+" added", func(t *testing.T) {
+			db := NewDatabase(c.options...)
+
+			result, err := db.AddBinary(content).GetContentBytes()
+			if err != nil {
+				t.Fatalf("Failed to get content: %v", err)
+			}
+			if !bytes.Equal(result, content) {
+				t.Errorf("Expected %q, received %q", content, result)
+			}
+		})
+
+		t.Run(c.title+" decoded", func(t *testing.T) {
+			db := NewDatabase(c.options...)
+			db.Credentials = NewPasswordCredentials(examplePassword)
+			binary := db.AddBinary(content)
+
+			entry := NewEntry()
+			entry.Binaries = append(entry.Binaries, binary.CreateReference("test"))
+			db.Content.Root.Groups[0].Entries = append(db.Content.Root.Groups[0].Entries, entry)
+
+			if err := db.LockProtectedEntries(); err != nil {
+				t.Fatalf("Failed to lock entries: %v", err)
+			}
+
+			var buffer bytes.Buffer
+			if err := NewEncoder(&buffer).Encode(db); err != nil {
+				t.Fatalf("Failed to encode database: %v", err)
+			}
+
+			decoded := NewDatabase(c.options...)
+			decoded.Credentials = NewPasswordCredentials(examplePassword)
+			if err := NewDecoder(bytes.NewReader(buffer.Bytes())).Decode(decoded); err != nil {
+				t.Fatalf("Failed to decode database: %v", err)
+			}
+
+			found := decoded.FindBinary(binary.ID)
+			if found == nil {
+				t.Fatalf("Binary (ID=%d) not found", binary.ID)
+			}
+
+			result, err := found.GetContentBytes()
+			if err != nil {
+				t.Fatalf("Failed to get content: %v", err)
+			}
+			if !bytes.Equal(result, content) {
+				t.Errorf("Expected %q, received %q", content, result)
+			}
+		})
+	}
+}
+
 func TestBinaryKDBXv4CleanBinaries(t *testing.T) {
 	db := NewDatabase(WithDatabaseKDBXVersion4())
 

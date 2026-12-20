@@ -8,6 +8,8 @@
 * Support the Argon2id key derivation function (`KdfArgon2id`)
   * Previously only Argon2d was recognized and every other KDF was treated as AES-KDF, so databases using Argon2id could not be opened.
   * An unknown KDF now returns `ErrUnsupportedKdf` instead of being treated as AES-KDF, which looked like invalid credentials before.
+* Do not base64 decode the content of KDBX v4 binaries
+  * KDBX v4 stores binaries unencoded, but `GetContentBytes` tried base64 first, so content which happened to be valid base64 (e.g. `test`) was returned decoded.
 
 ### v3.7.1
 
