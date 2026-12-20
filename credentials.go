@@ -1,6 +1,7 @@
 package gokeepasslib
 
 import (
+	"bytes"
 	"crypto/aes"
 	"crypto/sha256"
 	"crypto/sha512"
@@ -11,7 +12,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"reflect"
 	"regexp"
 
 	"github.com/tobischo/argon2"
@@ -20,6 +20,39 @@ import (
 var (
 	errUnsupportedKeyFileXMLFormat = errors.New("Unsupported key file XML format")
 )
+
+// ErrUnsupportedKdf is returned when the key derivation function of a
+// database is not known to gokeepasslib
+var ErrUnsupportedKdf = errors.New("gokeepasslib: unsupported key derivation function")
+
+// argon2KeyFunc is the signature shared by argon2.DKey and argon2.IDKey
+type argon2KeyFunc func(password, salt []byte, time, memory uint32, threads uint8, keyLen uint32) []byte
+
+// buildArgon2Key derives the transformed key with the given Argon2 variant.
+// KeePass uses the same parameters for Argon2d and Argon2id.
+func buildArgon2Key(compositeKey []byte, params *KdfParameters, keyFunc argon2KeyFunc) ([]byte, error) {
+	iterations := uint32(params.Iterations)
+	parallelism := uint8(params.Parallelism)
+
+	// Argon 2 panics on these values instead of returning an error
+	if iterations < 1 || parallelism < 1 {
+		return nil, fmt.Errorf(
+			"%w: invalid argon2 iterations %d or parallelism %d",
+			ErrCorruptedDatabase,
+			params.Iterations,
+			params.Parallelism,
+		)
+	}
+
+	return keyFunc(
+		compositeKey,
+		params.Salt[:],             // Salt
+		iterations,                 // Time cost
+		uint32(params.Memory)/1024, // Memory cost
+		parallelism,                // Parallelism
+		32,                         // Hash length
+	), nil
+}
 
 // DBCredentials holds the key used to lock and unlock the database
 type DBCredentials struct {
@@ -62,31 +95,15 @@ func (c *DBCredentials) buildTransformedKey(db *Database) ([]byte, error) {
 			return nil, fmt.Errorf("%w: kdf parameters are missing", ErrCorruptedDatabase)
 		}
 
-		if reflect.DeepEqual(db.Header.FileHeaders.KdfParameters.UUID, KdfArgon2) {
-			iterations := uint32(db.Header.FileHeaders.KdfParameters.Iterations)
-			parallelism := uint8(db.Header.FileHeaders.KdfParameters.Parallelism)
+		kdfUUID := db.Header.FileHeaders.KdfParameters.UUID
 
-			// Argon 2 panics on these values instead of returning an error
-			if iterations < 1 || parallelism < 1 {
-				return nil, fmt.Errorf(
-					"%w: invalid argon2 iterations %d or parallelism %d",
-					ErrCorruptedDatabase,
-					db.Header.FileHeaders.KdfParameters.Iterations,
-					db.Header.FileHeaders.KdfParameters.Parallelism,
-				)
-			}
-
-			// Argon 2
-			transformedKey = argon2.DKey(
-				transformedKey, // Master key
-				db.Header.FileHeaders.KdfParameters.Salt[:], // Salt
-				iterations, // Time cost
-				uint32(db.Header.FileHeaders.KdfParameters.Memory)/1024, // Memory cost
-				parallelism, // Parallelism
-				32,          // Hash length
-			)
-		} else {
-			// AES
+		switch {
+		case bytes.Equal(kdfUUID, KdfArgon2):
+			return buildArgon2Key(transformedKey, db.Header.FileHeaders.KdfParameters, argon2.DKey)
+		case bytes.Equal(kdfUUID, KdfArgon2id):
+			return buildArgon2Key(transformedKey, db.Header.FileHeaders.KdfParameters, argon2.IDKey)
+		case bytes.Equal(kdfUUID, KdfAES3), bytes.Equal(kdfUUID, KdfAES4):
+			// Both IDs identify AES-KDF and use the same transformation
 			key, err := cryptAESKey(
 				transformedKey,
 				db.Header.FileHeaders.KdfParameters.Salt[:],
@@ -96,6 +113,8 @@ func (c *DBCredentials) buildTransformedKey(db *Database) ([]byte, error) {
 				return nil, err
 			}
 			transformedKey = key[:]
+		default:
+			return nil, fmt.Errorf("%w: %X", ErrUnsupportedKdf, kdfUUID)
 		}
 	} else {
 		// AES

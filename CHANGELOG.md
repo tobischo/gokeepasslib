@@ -5,6 +5,9 @@
 * Add `MasterKeyChangeForceOnce` to `MetaData`
   * The field was added in KDBX v4.1 and is used to force a master key change on the next save of the database. Not supporting it at all might accidentally drop it. Keepass 2 keeps it optional and it is only written if true.
 * Ensure `base64` write is closed when `gzip` writer is closed.
+* Support the Argon2id key derivation function (`KdfArgon2id`)
+  * Previously only Argon2d was recognized and every other KDF was treated as AES-KDF, so databases using Argon2id could not be opened.
+  * An unknown KDF now returns `ErrUnsupportedKdf` instead of being treated as AES-KDF, which looked like invalid credentials before.
 
 ### v3.7.1
 

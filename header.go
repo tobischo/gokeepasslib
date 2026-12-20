@@ -90,7 +90,8 @@ var CipherChaCha20 = []byte{
 	0x31, 0xDB, 0xB5, 0x9A,
 }
 
-// KdfAES3 is the AES key derivation function ID for Kdbx v3.1
+// KdfAES3 is the AES key derivation function ID introduced with KDBX v3.1.
+// KeePass 2 uses it in KDBX v4 as well.
 var KdfAES3 = []byte{
 	0xC9, 0xD9, 0xF3, 0x9A,
 	0x62, 0x8A, 0x44, 0x60,
@@ -98,7 +99,8 @@ var KdfAES3 = []byte{
 	0xC1, 0x8A, 0x4F, 0xEA,
 }
 
-// KdfAES4 is the AES key derivation function ID for Kdbx v4
+// KdfAES4 is the AES key derivation function ID introduced with KDBX v4,
+// used by KeePassXC. It uses the same transformation as KdfAES3.
 var KdfAES4 = []byte{
 	0x7C, 0x02, 0xBB, 0x82,
 	0x79, 0xA7, 0x4A, 0xC0,
@@ -106,12 +108,20 @@ var KdfAES4 = []byte{
 	0x00, 0x64, 0x82, 0x38,
 }
 
-// KdfArgon2 is the Argon2 key derivation function ID
+// KdfArgon2 is the Argon2d key derivation function ID
 var KdfArgon2 = []byte{
 	0xEF, 0x63, 0x6D, 0xDF,
 	0x8C, 0x29, 0x44, 0x4B,
 	0x91, 0xF7, 0xA9, 0xA4,
 	0x03, 0xE3, 0x0A, 0x0C,
+}
+
+// KdfArgon2id is the Argon2id key derivation function ID
+var KdfArgon2id = []byte{
+	0x9E, 0x29, 0x8B, 0x19,
+	0x56, 0xDB, 0x47, 0x73,
+	0xB2, 0x3D, 0xFC, 0x3E,
+	0xC6, 0xF0, 0xA1, 0xE6,
 }
 
 // DBHeader is the header of a database
