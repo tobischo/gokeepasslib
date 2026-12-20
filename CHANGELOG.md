@@ -1,5 +1,7 @@
 ### TO BE RELEASED
 
+## v3.7.2
+
 * Skip unknown elements on unmarshalling
   * Previously elements that were not explicitly mapped were viewed as child element which caused them to be unmarshalled with their child elements potentially overwritting existing values of the same name.
 * Add `MasterKeyChangeForceOnce` to `MetaData`
