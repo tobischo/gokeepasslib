@@ -201,6 +201,10 @@ func unmarshalGroupToken(g *Group, d *xml.Decoder, element xml.StartElement) err
 		}
 
 		g.CustomData = customData.Items
+	default:
+		// Unknown elements are skipped as a whole, so their children are not
+		// mistaken for children of the group
+		return d.Skip()
 	}
 
 	return nil

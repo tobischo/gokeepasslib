@@ -1,5 +1,8 @@
 ### TO BE RELEASED
 
+* Skip unknown elements on unmarshalling
+  * Previously elements that were not explicitly mapped were viewed as child element which caused them to be unmarshalled with their child elements potentially overwritting existing values of the same name.
+
 ### v3.7.1
 
 * Return an error instead of panicking when decoding a truncated or corrupted

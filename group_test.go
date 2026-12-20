@@ -270,6 +270,13 @@ func TestGroupUnmarshalXML(t *testing.T) {
 			},
 		},
 		{
+			title:   "unknown element with known child names",
+			xmlData: "<Group><Name>real</Name><Future><Name>x</Name><Entry></Entry><Group></Group></Future></Group>",
+			expectedGroup: Group{
+				Name: "real",
+			},
+		},
+		{
 			title: "with the other fields",
 			xmlData: `
       <Group>
