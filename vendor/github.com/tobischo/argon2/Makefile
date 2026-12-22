@@ -13,7 +13,9 @@ UPSTREAM_FILES   := \
 	blamka_amd64.go \
 	blamka_amd64.s \
 	blamka_generic.go \
-	blamka_ref.go
+	blamka_ref.go \
+	blamka_loong64.go \
+	blamka_loong64.s
 
 .PHONY: all help update diff-upstream test vet tidy
 
